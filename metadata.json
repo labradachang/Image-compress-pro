@@ -1,0 +1,6 @@
+{
+  "name": "圖片無損壓縮工具",
+  "description": "網頁專用的 JPG/PNG 圖片壓縮工具，提供畫質無損的高效壓縮，適合網頁設計與一般圖片瘦身。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
