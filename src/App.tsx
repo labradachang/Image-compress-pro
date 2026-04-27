@@ -93,7 +93,18 @@ export default function App() {
     
     if (validFiles.length === 0) return;
 
-    const newItems: ImageItem[] = validFiles.map(file => ({
+    if (images.length >= 20) {
+      alert('已達上限：列表最多只能放 20 個圖檔。');
+      return;
+    }
+
+    let filesToAdd = validFiles;
+    if (images.length + validFiles.length > 20) {
+      alert(`已達上限：列表最多只能放 20 個圖檔，僅為您加入前 ${20 - images.length} 個。`);
+      filesToAdd = validFiles.slice(0, 20 - images.length);
+    }
+
+    const newItems: ImageItem[] = filesToAdd.map(file => ({
       id: Math.random().toString(36).substring(7) + Date.now(),
       file,
       originalSize: file.size,
@@ -107,7 +118,7 @@ export default function App() {
     newItems.forEach(item => {
       processFile(item, level);
     });
-  }, [level]);
+  }, [level, images.length]);
 
   const handleLevelChange = (newLevel: CompressionLevel) => {
     setLevel(newLevel);
@@ -324,7 +335,7 @@ export default function App() {
             </div>
             <div>
               <p className="text-lg font-semibold text-slate-800">點擊選擇，或拖曳圖片至此</p>
-              <p className="text-sm text-slate-500 mt-1">支援 JPG, PNG, WebP 格式，可多選檔案</p>
+              <p className="text-sm text-slate-500 mt-1">支援 JPG, PNG, WebP 格式，每次最多上傳 20 個圖檔</p>
             </div>
             <button className="mt-2 bg-indigo-600 text-white px-6 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-colors pointer-events-none">
               選擇檔案
@@ -334,7 +345,14 @@ export default function App() {
           {images.length > 0 && (
             <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="bg-slate-50 border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                <span>處理列表 ({images.length})</span>
+                <span className="flex items-center gap-2">
+                  處理列表 ({images.length} / 20)
+                  {images.length >= 20 && (
+                    <span className="text-amber-600 normal-case font-medium flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> 已達上限
+                    </span>
+                  )}
+                </span>
                 <button onClick={clearAll} className="hover:text-slate-800 transition-colors flex items-center gap-1">
                   <Trash2 className="w-3.5 h-3.5" /> 清空
                 </button>
